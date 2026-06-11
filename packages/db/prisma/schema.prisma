@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── ENUMS ────────────────────────────────────────────
+
+enum PlanTier {
+  FREE
+  PRO
+  BUSINESS
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum QrType {
+  URL
+  MENU
+  VCARD
+  WIFI
+  PDF
+  LINKINBIO
+  SOCIAL
+}
+
+enum QrStatus {
+  ACTIVE
+  PAUSED
+  DELETED
+}
+
+enum SubStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  PAST_DUE
+}
+
+enum PayStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REFUNDED
+}
+
+// ─── MULTITENANT ──────────────────────────────────────
+
+model Workspace {
+  id            String        @id @default(uuid())
+  name          String
+  slug          String        @unique
+  logoUrl       String?
+  tier          PlanTier      @default(FREE)
+  customDomain  String?       @unique
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  users         User[]
+  qrCodes       QrCode[]
+  menus         Menu[]
+  subscription  Subscription?
+
+  @@map("workspaces")
+}
+
+model User {
+  id          String    @id @default(uuid())
+  email       String    @unique
+  name        String?
+  imageUrl    String?
+  workspaceId String
+  role        Role      @default(MEMBER)
+  createdAt   DateTime  @default(now())
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@map("users")
+}
+
+// ─── QR CODES ─────────────────────────────────────────
+
+model Folder {
+  id          String   @id @default(uuid())
+  workspaceId String
+  name        String
+  createdAt   DateTime @default(now())
+
+  qrCodes     QrCode[]
+
+  @@map("folders")
+}
+
+model QrCode {
+  id          String    @id @default(uuid())
+  workspaceId String
+  folderId    String?
+  shortId     String    @unique
+  name        String
+  targetUrl   String    @db.Text
+  type        QrType    @default(URL)
+  status      QrStatus  @default(ACTIVE)
+  designData  Json?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id])
+  folder      Folder?    @relation(fields: [folderId], references: [id])
+  menu        Menu?
+  scanLogs    ScanLog[]
+
+  @@map("qr_codes")
+}
+
+// ─── MENÚ DIGITAL ─────────────────────────────────────
+
+model Menu {
+  id           String   @id @default(uuid())
+  workspaceId  String
+  qrCodeId     String   @unique
+  title        String
+  description  String?
+  businessName String
+  address      String?
+  phone        String?
+  whatsapp     String?
+  instagram    String?
+  openingHours Json?
+  primaryColor String   @default("#1a1a2e")
+  accentColor  String   @default("#e85d2f")
+  logoUrl      String?
+  coverUrl     String?
+  isPublished  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  workspace    Workspace      @relation(fields: [workspaceId], references: [id])
+  qrCode       QrCode         @relation(fields: [qrCodeId], references: [id])
+  categories   MenuCategory[]
+
+  @@map("menus")
+}
+
+model MenuCategory {
+  id          String   @id @default(uuid())
+  menuId      String
+  name        String
+  description String?
+  sortOrder   Int      @default(0)
+  isVisible   Boolean  @default(true)
+
+  menu        Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  items       MenuItem[]
+
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id            String   @id @default(uuid())
+  categoryId    String
+  name          String
+  description   String?
+  price         Decimal  @db.Decimal(10, 2)
+  imageUrl      String?
+  isAvailable   Boolean  @default(true)
+  isHighlighted Boolean  @default(false)
+  tags          String[]
+  sortOrder     Int      @default(0)
+
+  category      MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@map("menu_items")
+}
+
+// ─── ANALYTICS ────────────────────────────────────────
+
+model ScanLog {
+  id         String   @id @default(uuid())
+  qrCodeId   String
+  timestamp  DateTime @default(now())
+  ipHash     String?
+  userAgent  String?
+  deviceType String?
+  os         String?
+  browser    String?
+  country    String?
+  province   String?
+  city       String?
+  referer    String?
+
+  qrCode     QrCode @relation(fields: [qrCodeId], references: [id])
+
+  @@index([qrCodeId, timestamp])
+  @@index([timestamp])
+  @@map("scan_logs")
+}
+
+// ─── BILLING ──────────────────────────────────────────
+
+model Subscription {
+  id                 String    @id @default(uuid())
+  workspaceId        String    @unique
+  mpPreapprovalId    String?   @unique
+  tier               PlanTier
+  status             SubStatus @default(ACTIVE)
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  workspace          Workspace  @relation(fields: [workspaceId], references: [id])
+  payments           Payment[]
+
+  @@map("subscriptions")
+}
+
+model Payment {
+  id             String    @id @default(uuid())
+  subscriptionId String
+  mpPaymentId    String?   @unique
+  amount         Decimal   @db.Decimal(10, 2)
+  currency       String    @default("ARS")
+  status         PayStatus
+  paidAt         DateTime?
+
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id])
+
+  @@map("payments")
+}

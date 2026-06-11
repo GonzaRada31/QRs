@@ -1,0 +1,11 @@
+name = "escanear-qr-redirect"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+[vars]
+ENVIRONMENT = "development"
+
+# KV Namespace (crear en Cloudflare dashboard)
+# [[kv_namespaces]]
+# binding = "QR_KV"
+# id = "TU_KV_ID"

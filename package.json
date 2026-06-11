@@ -1,0 +1,27 @@
+{
+  "name": "escanear",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.5.3",
+  "scripts": {
+    "dev":        "turbo dev",
+    "dev:api":    "turbo dev --filter=api",
+    "dev:web":    "turbo dev --filter=web",
+    "dev:worker": "turbo dev --filter=worker",
+    "build":      "turbo build",
+    "lint":       "turbo lint",
+    "db:push":    "turbo db:push --filter=db",
+    "db:migrate": "turbo db:migrate --filter=db",
+    "db:studio":  "turbo db:studio --filter=db"
+  },
+  "devDependencies": {
+    "turbo": "^2.9.17"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.5.3",
+      "onFail": "download"
+    }
+  }
+}
