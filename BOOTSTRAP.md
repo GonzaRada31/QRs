@@ -438,7 +438,7 @@ Al final de cada sesión, **Antigravity DEBE**:
 ---
 
 ## 11. 🟢 Estado Vivo del Proyecto (Live Status)
-> **Última Actualización:** Infraestructura confirmada — Opción B Híbrida Azure
+> **Última Actualización:** 2026-06-11 — Sesión PC1: Monorepo scaffold completo
 
 ### ✅ Completado
 - Master Plan arquitectónico creado y validado.
@@ -447,19 +447,28 @@ Al final de cada sesión, **Antigravity DEBE**:
 - Decisión de monorepo: Turborepo.
 - Análisis de costos completado (Opción A vs B).
 - **Infraestructura confirmada: Opción B Híbrida Azure + Cloudflare.**
-  - Azure App Service (NestJS) · región Brazil South
-  - Azure PostgreSQL Flexible Server B1ms
-  - Upstash Redis (serverless, NO Azure Cache for Redis)
-  - Cloudflare Workers (QR redirect, NO Azure Functions)
-  - Cloudflare R2 (storage, NO Azure Blob)
-  - Azure Static Web Apps (frontend React)
 - Schema Prisma completo (incluye Menú Digital y Billing).
 - BOOTSTRAP.md con decisión de infraestructura bloqueada.
+- **[PASO 1 — PARCIAL]** Recursos Azure creados:
+  - ✅ Resource Group `rg-escanear` · Brazil South
+  - ✅ Azure PostgreSQL Flexible Server `escanear-db` · B1ms · PG16
+  - ✅ Base de datos `escanear`
+  - ⚠️ App Service Plan / Web App: **pendiente** — suscripción nueva tiene cuota VM=0. Resolver con quota increase o upgrade a Pay-As-You-Go.
+  - ⚠️ Upstash Redis: **pendiente** — crear en https://console.upstash.com
+- **[PASO 2 — COMPLETO]** `docs/tasks/01-init-monorepo.md` ejecutado con Claude Code:
+  - Monorepo Turborepo operativo (`apps/api`, `apps/web`, `apps/worker`, `packages/db`, `packages/types`)
+  - `pnpm dev` levanta los 3 servicios: api:3000, web:5173, worker:8787
+  - Commit inicial: `feat: initialize monorepo scaffold (Azure + Cloudflare hybrid)`
 
-### 🔲 Pendiente — Próxima sesión
-- **[PASO 1]** Crear recursos Azure: Resource Group, App Service, PostgreSQL Flexible Server, Static Web App.
-- **[PASO 2]** Ejecutar `docs/tasks/01-init-monorepo.md` con Claude Code.
-- **[PASO 3]** Ejecutar `docs/tasks/02-prisma-schema.md` — push del schema a Azure PostgreSQL.
+> **Notas técnicas de la sesión:**
+> - Prisma **v7.8.0** usa `prisma-client` como generator (no `prisma-client-js`). Import desde `./generated/prisma`.
+> - Tailwind **v4** instalado en web. Plugin: `@tailwindcss/vite`. Sin `tailwind.config.js`.
+> - Password PostgreSQL: `Escane4R!20262006` (el `$$` del original se expandió al PID bash 2006).
+
+### 🔲 Pendiente — Próxima sesión (PC3)
+- **[PRE-REQUISITO]** Crear Upstash Redis en https://console.upstash.com → poner `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` en `apps/api/.env`
+- **[PRE-REQUISITO]** Resolver cuota App Service (quota increase o upgrade Pay-As-You-Go)
+- **[PASO 3]** Ejecutar `docs/tasks/02-prisma-schema.md` — `pnpm db:push` a Azure PostgreSQL.
 - **[PASO 4]** Ejecutar `docs/tasks/03-auth-module.md` — JWT + Google OAuth en NestJS.
 - **[PASO 5]** Ejecutar `docs/tasks/04-qr-core.md` — CRUD QrCode + Cloudflare Worker.
 - **[PASO 6]** Ejecutar `docs/tasks/05-menu-digital.md` — Módulo menú gastronómico.

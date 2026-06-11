@@ -1,5 +1,5 @@
 # MASTER INDEX — EscaneAR Docs
-> Última actualización: Inicio del proyecto. Actualizar al cerrar cada sesión.
+> Última actualización: 2026-06-11 · Sesión PC1 — Monorepo scaffold completo
 
 ## 📌 Archivos Raíz (Leer siempre primero)
 | Archivo | Propósito |
@@ -20,8 +20,8 @@
 ## 📋 Contratos de Ejecución (`/docs/tasks/`)
 | Contrato | Estado | Descripción |
 |---|---|---|
-| `01-init-monorepo.md` | 🔲 **PRÓXIMO** | Scaffold Turborepo, NestJS, Vite, Worker, Prisma |
-| `02-prisma-schema.md` | 🔲 Pendiente | Migraciones, seed de datos, índices |
+| `01-init-monorepo.md` | ✅ **COMPLETO** | Scaffold Turborepo, NestJS, Vite, Worker, Prisma |
+| `02-prisma-schema.md` | 🔜 **PRÓXIMO** | db push a Azure PostgreSQL, verificar tablas |
 | `03-auth-module.md` | 🔲 Pendiente | JWT + Google OAuth en NestJS |
 | `04-qr-core.md` | 🔲 Pendiente | CRUD QrCode + Worker de redirección |
 | `05-menu-digital.md` | 🔲 Pendiente | Módulo menú gastronómico completo |
